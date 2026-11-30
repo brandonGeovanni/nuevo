@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Turnos</title>
+    <link rel="stylesheet" href="./index5.css">
+</head>
+
+<body>
+
+<div id="app">
+
+    <header>
+        <h1>Sistema de Turnos</h1>
+        <p>Registro de alumnos y control de atención</p>
+
+        <div class="estado">
+            <span>{{ estadoSincronizacion }}</span>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="panel">
+            <h2>Registrar alumno</h2>
+
+            <form @submit.prevent="registrarAlumno">
+
+                <label>Nombre del alumno</label>
+                <input
+                    type="text"
+                    v-model="nombre"
+                    placeholder="Nombre completo"
+                    required
+                >
+
+                <label>Grupo</label>
+                <input
+                    type="text"
+                    v-model="grupo"
+                    placeholder="Ejemplo: 3A"
+                    required
+                >
+
+                <button type="submit">
+                    Registrar alumno
+                </button>
+
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Generar QR del alumno</h2>
+
+            <label>Seleccionar alumno</label>
+
+            <select v-model="alumnoSeleccionado" @change="generarQR">
+                <option value="">Selecciona un alumno</option>
+
+                <option
+                    v-for="alumno in alumnos"
+                    :key="alumno.id"
+                    :value="alumno.id"
+                >
+                    {{ alumno.nombre }} - {{ alumno.grupo }}
+                </option>
+            </select>
+
+            <div id="codigoQR"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Escanear código QR</h2>
+
+            <div id="reader"></div>
+
+            <div class="botones">
+                <button
+                    type="button"
+                    @click="iniciarEscaner"
+                    :disabled="iniciandoEscaner || !!scanner"
+                >
+                    Iniciar cámara
+                </button>
+
+                <button
+                    type="button"
+                    @click="detenerEscaner"
+                >
+                    Detener cámara
+                </button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>QR de acceso a la página</h2>
+
+            <p>
+                Escanea este código para abrir el sistema desde otro dispositivo.
+            </p>
+
+            <button type="button" @click="generarQRPagina">
+                Generar QR de acceso
+            </button>
+
+            <div id="qrPagina"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Alumnos registrados</h2>
+
+            <p>
+                Total de alumnos: {{ alumnos.length }}
+            </p>
+
+            <div v-if="alumnos.length === 0">
+                Todavía no hay alumnos registrados.
+            </div>
+
+            <div
+                class="alumno"
+                v-for="alumno in alumnos"
+                :key="alumno.id"
+            >
+                <div>
+                    <strong>{{ alumno.nombre }}</strong>
+                    <p>Grupo: {{ alumno.grupo }}</p>
+                </div>
+
+                <button
+                    type="button"
+                    @click="eliminarAlumno(alumno.id)"
+                >
+                    Eliminar
+                </button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Control de asistencia</h2>
+
+            <p>
+                Asistencias registradas: {{ asistencias.length }}
+            </p>
+
+            <div v-if="asistencias.length === 0">
+                Todavía no hay asistencias registradas.
+            </div>
+
+            <div
+                class="asistencia"
+                v-for="asistencia in asistencias"
+                :key="asistencia.id"
+            >
+                <div>
+                    <strong>{{ asistencia.nombre }}</strong>
+
+                    <p>Grupo: {{ asistencia.grupo }}</p>
+                    <p>Fecha: {{ asistencia.fecha }}</p>
+                    <p>Hora: {{ asistencia.hora }}</p>
+
+                    <span v-if="asistencia.atendido">
+                        Atendido
+                    </span>
+
+                    <span v-else>
+                        Pendiente de atención
+                    </span>
+                </div>
+
+                <button
+                    type="button"
+                    @click="marcarAtendido(asistencia.id)"
+                    :disabled="asistencia.atendido"
+                >
+                    {{ asistencia.atendido ? "Atendido" : "Marcar atendido" }}
+                </button>
+            </div>
+        </section>
+
+        <section class="panel mensajes">
+            <h2>Mensajes del sistema</h2>
+            <p>{{ mensaje }}</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Sistema de Turnos © 2026</p>
+    </footer>
+
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script type="module" src="./index5.js"></script>
+
+</body>
+</html>
